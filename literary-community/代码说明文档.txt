@@ -1,0 +1,557 @@
+================================================================================
+    基于Java的文学兴趣社区平台 - 代码说明文档
+================================================================================
+
+目录：
+  一、项目概述
+  二、技术栈
+  三、项目目录结构
+  四、数据库设计
+  五、后端代码结构详解
+  六、前端代码结构详解
+  七、核心业务流程
+  八、接口文档（API列表）
+  九、配置文件说明
+  十、二次开发指南
+
+
+================================================================================
+一、项目概述
+================================================================================
+
+项目名称：基于Java的文学兴趣社区平台
+项目描述：一个面向文学爱好者的在线社区平台，用户可以发表文章、加入圈子、
+         互动交流（点赞、评论、收藏、关注），管理员可通过后台管理平台内容。
+
+核心功能模块：
+  1. 用户模块 —— 注册、登录、个人信息管理、关注/粉丝
+  2. 文章模块 —— 发布、编辑、删除、浏览、搜索
+  3. 圈子模块 —— 加入圈子、圈子内文章聚合
+  4. 互动模块 —— 点赞、收藏、评论（支持楼中楼）、通知
+  5. 管理后台 —— 仪表盘统计、用户/文章/评论/圈子管理
+
+架构模式：前后端分离（B/S架构）
+  - 前端：Vue 3 单页应用，通过 HTTP API 与后端交互
+  - 后端：Spring Boot RESTful API 服务
+  - 数据库：MySQL 关系型数据库
+  - 通信协议：HTTP + WebSocket（实时通知）
+
+
+================================================================================
+二、技术栈
+================================================================================
+
+【后端技术栈】
+  框架/工具            版本          用途
+  ───────────────────────────────────────────────
+  Spring Boot          2.7.18       Web应用框架
+  MyBatis-Plus         3.5.4        ORM持久层框架（简化数据库操作）
+  MySQL                8.0+         关系型数据库
+  JWT (jjwt)           0.9.1        用户身份认证令牌
+  Hutool               5.8.22       Java工具类库（MD5加密等）
+  Lombok               -            简化Java代码（自动生成getter/setter）
+  Swagger/SpringFox    3.0.0        API文档生成
+  WebSocket            -            实时消息推送
+
+【前端技术栈】
+  框架/工具            版本          用途
+  ───────────────────────────────────────────────
+  Vue.js               3.4.0        前端MVVM框架
+  Vue Router           4.2.5        前端路由管理
+  Pinia                2.1.7        全局状态管理
+  Axios                1.6.2        HTTP请求库
+  Element Plus         2.4.4        UI组件库（表格、表单、弹窗等）
+  Vite                 5.0.10       前端构建工具（开发服务器+打包）
+  Day.js               1.11.10      日期处理工具
+  WangEditor           5.1.23       富文本编辑器（备用）
+  SCSS                 1.69.5       CSS预处理器
+
+【开发工具建议】
+  - 后端IDE：IntelliJ IDEA
+  - 前端IDE：VS Code
+  - 数据库工具：Navicat / DBeaver / MySQL Workbench
+  - API测试：Postman / Apifox
+
+
+================================================================================
+三、项目目录结构
+================================================================================
+
+literary-community/                 # 项目根目录
+├── README.md                       # 项目简介
+├── database/                       # 数据库相关
+│   └── init.sql                    # 数据库初始化脚本（建表+测试数据）
+│
+├── backend/                        # 后端项目（Spring Boot）
+│   ├── pom.xml                     # Maven依赖配置文件
+│   ├── src/main/
+│   │   ├── java/com/literary/      # Java源代码
+│   │   │   ├── LiteraryApplication.java     # 启动类（程序入口）
+│   │   │   ├── common/                      # 通用类
+│   │   │   │   ├── Result.java              # 统一响应包装类
+│   │   │   │   ├── PageResult.java          # 分页结果包装类
+│   │   │   │   └── Constants.java           # 常量定义
+│   │   │   ├── config/                      # 配置类
+│   │   │   │   ├── WebConfig.java           # Web配置（跨域+拦截器）
+│   │   │   │   ├── MybatisPlusConfig.java   # MyBatis-Plus配置
+│   │   │   │   ├── SwaggerConfig.java       # Swagger API文档配置
+│   │   │   │   └── WebSocketConfig.java     # WebSocket配置
+│   │   │   ├── controller/                  # 控制器层（接收HTTP请求）
+│   │   │   │   ├── UserController.java      # 用户接口
+│   │   │   │   ├── ArticleController.java   # 文章接口
+│   │   │   │   ├── CommentController.java   # 评论接口
+│   │   │   │   ├── CircleController.java    # 圈子接口
+│   │   │   │   ├── AdminController.java     # 管理后台接口
+│   │   │   │   ├── DraftController.java     # 草稿接口
+│   │   │   │   ├── FileController.java      # 文件上传接口
+│   │   │   │   ├── NotificationController.java  # 通知接口
+│   │   │   │   ├── RecommendController.java     # 推荐接口
+│   │   │   │   └── AchievementController.java   # 成就接口
+│   │   │   ├── service/                     # 服务层（业务逻辑）
+│   │   │   │   ├── UserService.java         # 用户服务接口
+│   │   │   │   ├── impl/                    # 服务实现类
+│   │   │   │   │   ├── UserServiceImpl.java
+│   │   │   │   │   ├── ArticleServiceImpl.java
+│   │   │   │   │   ├── CommentServiceImpl.java
+│   │   │   │   │   ├── CircleServiceImpl.java
+│   │   │   │   │   ├── AdminServiceImpl.java
+│   │   │   │   │   ├── DraftServiceImpl.java
+│   │   │   │   │   ├── NotificationServiceImpl.java
+│   │   │   │   │   ├── RecommendServiceImpl.java
+│   │   │   │   │   └── AchievementServiceImpl.java
+│   │   │   │   └── ...（其他服务接口）
+│   │   │   ├── mapper/                      # 数据访问层（操作数据库）
+│   │   │   │   ├── UserMapper.java
+│   │   │   │   ├── ArticleMapper.java
+│   │   │   │   └── ...（每张表对应一个Mapper）
+│   │   │   ├── entity/                      # 实体类（对应数据库表）
+│   │   │   │   ├── User.java                # 用户实体
+│   │   │   │   ├── Article.java             # 文章实体
+│   │   │   │   ├── Comment.java             # 评论实体
+│   │   │   │   ├── Circle.java              # 圈子实体
+│   │   │   │   └── ...（其他实体）
+│   │   │   ├── dto/                         # 数据传输对象（接收前端参数）
+│   │   │   │   ├── LoginDTO.java            # 登录参数
+│   │   │   │   ├── RegisterDTO.java         # 注册参数
+│   │   │   │   ├── ArticleDTO.java          # 文章参数
+│   │   │   │   └── ...
+│   │   │   ├── vo/                          # 视图对象（返回给前端的数据）
+│   │   │   │   ├── UserVO.java              # 用户信息
+│   │   │   │   ├── ArticleVO.java           # 文章列表项
+│   │   │   │   ├── ArticleDetailVO.java     # 文章详情
+│   │   │   │   ├── DashboardVO.java         # 仪表盘数据
+│   │   │   │   └── ...
+│   │   │   ├── interceptor/                 # 拦截器
+│   │   │   │   └── LoginInterceptor.java    # 登录验证拦截器
+│   │   │   ├── exception/                   # 异常处理
+│   │   │   │   └── GlobalExceptionHandler.java  # 全局异常处理器
+│   │   │   ├── utils/                       # 工具类
+│   │   │   │   ├── JwtUtil.java             # JWT令牌工具
+│   │   │   │   └── UserContext.java         # 用户上下文（ThreadLocal）
+│   │   │   └── websocket/                   # WebSocket
+│   │   │       ├── NotificationWebSocket.java   # 通知WebSocket
+│   │   │       └── WebSocketMessage.java        # WebSocket消息体
+│   │   └── resources/
+│   │       └── application.yml              # 应用配置文件
+│   └── target/                              # Maven编译输出目录
+│
+└── frontend/                       # 前端项目（Vue 3）
+    ├── index.html                  # HTML入口文件
+    ├── package.json                # Node.js依赖配置
+    ├── vite.config.js              # Vite构建配置（含代理设置）
+    ├── src/
+    │   ├── main.js                 # 前端入口文件
+    │   ├── App.vue                 # 根组件
+    │   ├── router/
+    │   │   └── index.js            # 路由配置（所有页面路径定义）
+    │   ├── stores/
+    │   │   └── user.js             # 用户状态管理（Pinia）
+    │   ├── utils/
+    │   │   ├── request.js          # Axios请求封装（统一拦截）
+    │   │   └── websocket.js        # WebSocket连接管理
+    │   ├── layouts/                # 页面布局
+    │   │   ├── MainLayout.vue      # 前台主布局（导航栏+内容区）
+    │   │   └── AdminLayout.vue     # 后台管理布局（侧边栏+内容区）
+    │   ├── components/             # 可复用组件
+    │   │   ├── ArticleCard.vue     # 文章卡片组件
+    │   │   └── CommentItem.vue     # 评论项组件
+    │   ├── views/                  # 页面视图
+    │   │   ├── Home.vue            # 首页（文章列表+侧边栏）
+    │   │   ├── Login.vue           # 用户登录页
+    │   │   ├── Register.vue        # 用户注册页
+    │   │   ├── ArticleDetail.vue   # 文章详情页
+    │   │   ├── Write.vue           # 写作/编辑文章页
+    │   │   ├── Circle.vue          # 圈子列表页
+    │   │   ├── CircleDetail.vue    # 圈子详情页
+    │   │   ├── UserProfile.vue     # 用户个人主页
+    │   │   ├── Settings.vue        # 个人设置页
+    │   │   ├── Notifications.vue   # 消息通知页
+    │   │   ├── Collections.vue     # 收藏夹页
+    │   │   ├── Drafts.vue          # 草稿箱页
+    │   │   ├── Achievement.vue     # 成就页
+    │   │   └── admin/              # 管理后台页面
+    │   │       ├── AdminLogin.vue      # 管理员登录
+    │   │       ├── Dashboard.vue       # 仪表盘
+    │   │       ├── UserManage.vue      # 用户管理
+    │   │       ├── ArticleManage.vue   # 文章管理
+    │   │       ├── CommentManage.vue   # 评论管理
+    │   │       └── CircleManage.vue    # 圈子管理
+    │   └── styles/
+    │       └── wabi-sabi.scss      # 全局样式（侘寂风格主题）
+    └── node_modules/               # npm依赖包（自动生成）
+
+
+================================================================================
+四、数据库设计
+================================================================================
+
+数据库名：literary_community
+字符集：utf8mb4（支持中文和emoji）
+
+共15张数据表：
+
+【核心业务表】
+┌─────────────────┬──────────────────────────────────┐
+│ 表名            │ 说明                             │
+├─────────────────┼──────────────────────────────────┤
+│ user            │ 用户表（用户名、密码、昵称等）   │
+│ admin           │ 管理员表                         │
+│ article         │ 文章表（标题、内容、作者等）     │
+│ comment         │ 评论表（支持楼中楼，parent_id）  │
+│ circle          │ 圈子表（名称、描述、图标等）     │
+│ achievement     │ 成就定义表                       │
+│ article_draft   │ 文章草稿表                       │
+│ notification    │ 通知消息表                       │
+└─────────────────┴──────────────────────────────────┘
+
+【关联表（多对多关系）】
+┌─────────────────┬──────────────────────────────────┐
+│ 表名            │ 说明                             │
+├─────────────────┼──────────────────────────────────┤
+│ user_follow     │ 用户关注关系                     │
+│ user_circle     │ 用户-圈子关系（加入圈子）        │
+│ article_like    │ 文章点赞记录                     │
+│ article_collect │ 文章收藏记录                     │
+│ comment_like    │ 评论点赞记录                     │
+│ user_achievement│ 用户-成就关系                    │
+│ user_sign       │ 用户签到记录                     │
+└─────────────────┴──────────────────────────────────┘
+
+关键设计说明：
+  1. 密码存储：使用MD5加密，不存储明文密码
+  2. 软删除：user、article、comment表都有deleted字段（0=正常 1=已删除）
+     使用MyBatis-Plus的@TableLogic注解实现自动过滤
+  3. 评论楼中楼：comment表通过parent_id字段实现树形嵌套评论
+  4. 时间字段：create_time自动填充，update_time自动更新
+
+
+================================================================================
+五、后端代码结构详解
+================================================================================
+
+后端采用经典的三层架构：Controller → Service → Mapper
+
+【请求处理流程】
+  HTTP请求 → LoginInterceptor（JWT验证）
+           → Controller（参数接收和校验）
+           → Service（业务逻辑处理）
+           → Mapper（数据库CRUD操作）
+           → 返回Result统一响应
+
+【关键类说明】
+
+1. Result.java（统一响应格式）
+   所有接口返回统一格式：{ code: 200, message: "操作成功", data: {...} }
+   code=200表示成功，其他表示失败
+
+2. LoginInterceptor.java（登录拦截器）
+   - 拦截所有请求，验证请求头中的JWT令牌
+   - 从令牌中提取userId和username，存入UserContext
+   - 排除无需登录的接口（登录、注册、文章列表等公开接口）
+   - 排除规则配置在 WebConfig.java 中
+
+3. JwtUtil.java（JWT工具类）
+   - generateToken(userId, username)：生成令牌
+   - getUserId(token)：从令牌提取用户ID
+   - isTokenExpired(token)：判断令牌是否过期
+   - 令牌有效期：7天（application.yml中配置）
+
+4. UserContext.java（用户上下文）
+   - 使用ThreadLocal存储当前请求的用户信息
+   - UserContext.getUserId()：获取当前登录用户ID
+   - 在拦截器afterCompletion中自动清理，防止内存泄漏
+
+5. MybatisPlusConfig.java
+   - 配置分页插件PaginationInnerInterceptor
+   - 配置自动填充MetaObjectHandler（createTime、updateTime）
+
+【各Controller接口说明】
+
+UserController（/user）：
+  POST /user/register      注册（无需登录）
+  POST /user/login          登录（无需登录）
+  GET  /user/info            获取当前用户信息（需登录）
+  GET  /user/info/{id}      获取指定用户信息（无需登录）
+  PUT  /user/info            更新个人信息（需登录）
+  POST /user/follow/{id}    关注用户（需登录）
+  DELETE /user/follow/{id}  取消关注（需登录）
+  GET  /user/follow/list/{id}  关注列表（无需登录）
+  GET  /user/fans/list/{id}    粉丝列表（无需登录）
+
+ArticleController（/article）：
+  POST   /article              发布文章（需登录）
+  PUT    /article/{id}         更新文章（需登录）
+  DELETE /article/{id}         删除文章（需登录）
+  GET    /article/detail/{id}  文章详情（无需登录）
+  GET    /article/list         文章列表（无需登录，支持分页和搜索）
+  GET    /article/user/{id}    用户的文章列表（无需登录）
+  POST   /article/like/{id}    点赞（需登录）
+  DELETE /article/like/{id}    取消点赞（需登录）
+  POST   /article/collect/{id}   收藏（需登录）
+  DELETE /article/collect/{id}   取消收藏（需登录）
+  GET    /article/collections    我的收藏列表（需登录）
+
+CommentController（/comment）：
+  POST   /comment              发表评论（需登录）
+  DELETE /comment/{id}         删除评论（需登录）
+  GET    /comment/article/{id} 获取文章的评论列表（无需登录）
+
+CircleController（/circle）：
+  GET    /circle/list          圈子列表（无需登录）
+  GET    /circle/hot           热门圈子（无需登录）
+  GET    /circle/detail/{id}   圈子详情（无需登录）
+  POST   /circle/join/{id}     加入圈子（需登录）
+  DELETE /circle/quit/{id}     退出圈子（需登录）
+
+AdminController（/admin）：
+  POST   /admin/login              管理员登录
+  GET    /admin/info               管理员信息
+  GET    /admin/dashboard          仪表盘统计数据
+  GET    /admin/user/list          用户列表（分页+搜索）
+  PUT    /admin/user/{id}/status   禁用/启用用户
+  GET    /admin/article/list       文章列表（分页+搜索）
+  PUT    /admin/article/{id}/status 更新文章状态
+  DELETE /admin/article/{id}       删除文章
+  GET    /admin/comment/list       评论列表
+  DELETE /admin/comment/{id}       删除评论
+  GET    /admin/circle/list        圈子列表
+  PUT    /admin/circle/{id}/status 更新圈子状态
+
+
+================================================================================
+六、前端代码结构详解
+================================================================================
+
+【前端架构】
+  Vue 3 (Composition API) + Vue Router + Pinia + Axios
+
+【关键文件说明】
+
+1. main.js — 应用入口
+   初始化Vue实例，注册Element Plus组件库和路由
+
+2. router/index.js — 路由配置
+   定义所有页面路径和对应组件，配置路由守卫：
+   - requiresAuth：需要用户登录才能访问
+   - requiresAdmin：需要管理员登录才能访问
+
+3. stores/user.js — 用户状态管理（Pinia Store）
+   - token：JWT令牌，存储在localStorage中
+   - userInfo：用户信息对象
+   - login()：登录方法（发送请求→保存令牌→获取用户信息）
+   - logout()：退出登录（清除令牌和用户信息）
+
+4. utils/request.js — Axios请求封装
+   - baseURL: '/api'（所有请求自动加 /api 前缀）
+   - 请求拦截器：自动在请求头添加 Authorization: Bearer {token}
+   - 响应拦截器：统一处理错误（code≠200时弹出错误提示）
+   - 401状态码：自动跳转登录页
+
+5. vite.config.js — 开发服务器配置
+   - 前端端口：3000
+   - 代理规则：/api → http://localhost:8080（去掉/api前缀转发到后端）
+   - 这意味着前端的 /api/user/login 实际请求后端的 /user/login
+
+【页面说明】
+
+前台页面：
+  Home.vue          首页，展示文章列表（最新/热门切换）+ 侧边栏（热门文章+圈子）
+  Login.vue         登录页，侘寂风格设计
+  Register.vue      注册页
+  ArticleDetail.vue 文章详情页，包含评论区（支持楼中楼回复）
+  Write.vue         写作页，支持选择圈子、上传封面、存草稿、发布
+  Circle.vue        圈子列表页，2列网格展示
+  CircleDetail.vue  圈子详情页，展示圈子信息和圈内文章
+  UserProfile.vue   用户主页，展示用户文章和关注/粉丝列表
+  Settings.vue      个人设置页，修改昵称、头像、简介等
+  Notifications.vue 通知页，展示点赞/评论/关注等消息
+  Collections.vue   收藏夹页
+  Drafts.vue        草稿箱页
+  Achievement.vue   成就页
+
+管理后台页面：
+  AdminLogin.vue    管理员登录页
+  Dashboard.vue     仪表盘（统计卡片 + 最新文章/用户列表）
+  UserManage.vue    用户管理（表格 + 搜索 + 禁用/启用）
+  ArticleManage.vue 文章管理（表格 + 搜索 + 删除）
+  CommentManage.vue 评论管理（表格 + 删除）
+  CircleManage.vue  圈子管理（表格 + 状态管理）
+
+【UI设计风格】
+  项目采用"侘寂"（Wabi-Sabi）美学风格：
+  - 配色：素雅的米色、灰绿色、深棕色
+  - 字体：衬线与无衬线搭配
+  - 装饰：古诗词点缀
+  - 定义在 styles/wabi-sabi.scss 中
+
+
+================================================================================
+七、核心业务流程
+================================================================================
+
+【用户登录流程】
+  1. 用户输入用户名和密码，前端发送POST /user/login
+  2. 后端查询user表，验证用户名是否存在
+  3. 将输入的密码MD5加密后与数据库中的密码比对
+  4. 验证通过后生成JWT令牌，返回给前端
+  5. 前端将令牌存入localStorage和Pinia Store
+  6. 后续每次请求都在请求头中携带令牌
+  7. 后端LoginInterceptor验证令牌有效性
+
+【文章发布流程】
+  1. 用户在Write.vue中填写标题、内容、选择圈子
+  2. 前端发送POST /article，携带文章数据和JWT令牌
+  3. 后端从UserContext获取当前用户ID作为作者
+  4. 调用ArticleService.publish()创建文章记录
+  5. 更新用户的文章计数（articleCount+1）
+  6. 返回新文章ID，前端跳转到文章详情页
+
+【点赞流程】
+  1. 用户点击点赞按钮，前端发送POST /article/like/{id}
+  2. 后端检查article_like表是否已存在点赞记录
+  3. 如果未点赞：插入点赞记录 + 文章likeCount+1 + 发送通知给作者
+  4. 如果已点赞：返回"已点赞"错误
+  5. 取消点赞（DELETE）：删除记录 + likeCount-1
+
+【评论楼中楼流程】
+  1. 发表根评论：parentId为空，直接挂在文章下
+  2. 回复评论：parentId指向被回复的评论ID
+  3. 查询时：先查所有根评论，再根据parentId查子评论
+  4. 前端以两级结构展示：根评论 + 缩进的子评论列表
+
+
+================================================================================
+八、接口文档（API列表）
+================================================================================
+
+所有接口的基础URL：http://localhost:8080
+前端通过Vite代理：http://localhost:3000/api → http://localhost:8080
+
+请求头（需登录的接口）：
+  Authorization: Bearer eyJhbGciOi...（JWT令牌）
+
+响应格式：
+  {
+    "code": 200,          // 200=成功，其他=失败
+    "message": "操作成功", // 提示信息
+    "data": { ... }       // 响应数据（可选）
+  }
+
+分页响应格式：
+  {
+    "code": 200,
+    "data": {
+      "total": 100,       // 总记录数
+      "pages": 10,        // 总页数
+      "current": 1,       // 当前页码
+      "size": 10,         // 每页条数
+      "records": [...]    // 数据列表
+    }
+  }
+
+完整接口列表见第五节"各Controller接口说明"部分。
+
+
+================================================================================
+九、配置文件说明
+================================================================================
+
+【后端配置：application.yml】
+
+  server.port: 8080                # 后端服务端口
+
+  spring.datasource:
+    url: jdbc:mysql://localhost:3306/literary_community  # 数据库地址
+    username: root                 # 数据库用户名
+    password: root                 # 数据库密码
+
+  mybatis-plus:
+    mapper-locations: classpath:mapper/*.xml    # XML映射文件路径
+    configuration:
+      map-underscore-to-camel-case: true        # 下划线转驼峰（DB字段→Java属性）
+      log-impl: StdOutImpl                      # SQL日志输出（开发调试用）
+
+  jwt:
+    secret: literary-community-secret-key-2024  # JWT签名密钥
+    expiration: 604800000                        # 令牌有效期（7天，毫秒）
+
+  file:
+    upload-path: D:/literary-uploads/            # 文件上传存储路径
+    access-path: /uploads/                       # 文件访问URL前缀
+
+【前端配置：vite.config.js】
+
+  server.port: 3000                # 前端开发服务器端口
+  server.proxy:
+    /api → http://localhost:8080   # API代理（去掉/api前缀）
+    /uploads → http://localhost:8080  # 文件访问代理
+
+【前端配置：package.json】
+
+  scripts:
+    dev: vite                       # 开发模式启动
+    build: vite build               # 生产环境打包
+    preview: vite preview           # 预览打包结果
+
+
+================================================================================
+十、二次开发指南
+================================================================================
+
+【如何新增一个功能模块（以"标签管理"为例）】
+
+后端步骤：
+  1. 在entity/下创建 Tag.java（实体类，对应数据库表）
+  2. 在mapper/下创建 TagMapper.java（继承BaseMapper<Tag>）
+  3. 在service/下创建 TagService.java 接口
+  4. 在service/impl/下创建 TagServiceImpl.java（实现业务逻辑）
+  5. 在controller/下创建 TagController.java（定义HTTP接口）
+  6. 在数据库中创建对应的表
+
+前端步骤：
+  1. 在views/下创建 Tag.vue（页面组件）
+  2. 在router/index.js中添加路由
+  3. 在对应的布局组件中添加导航菜单项
+
+【如何修改数据库连接】
+  修改 backend/src/main/resources/application.yml 中的datasource配置
+
+【如何修改前端端口】
+  修改 frontend/vite.config.js 中的 server.port
+
+【如何添加新的API接口】
+  1. Controller中添加方法，使用@GetMapping/@PostMapping等注解
+  2. 如果需要登录验证，不需要额外配置（默认所有接口都验证）
+  3. 如果不需要登录，在WebConfig.java的excludePathPatterns中添加路径
+
+【代码规范】
+  - 后端：遵循阿里巴巴Java开发手册
+  - 实体类使用Lombok的@Data注解
+  - 所有接口返回Result统一格式
+  - 前端：Vue 3 Composition API (setup语法糖)
+  - 前端请求统一通过utils/request.js发送
+
+
+================================================================================
+                 
+================================================================================

@@ -1,0 +1,273 @@
+@import './wabi-sabi.scss';
+
+// ========================================
+// 全局基础样式 - 侘寂风格
+// ========================================
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: $font-family-base;
+  background-color: wabi-color(bg-main);
+  color: wabi-color(text-primary);
+  line-height: 1.8;
+  letter-spacing: 0.5px;
+  @include paper-texture;
+}
+
+#app {
+  height: 100%;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+  transition: color $transition-base;
+  
+  &:hover {
+    color: wabi-color(accent);
+  }
+}
+
+// 容器
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: $spacing-lg;
+}
+
+// ========================================
+// Element Plus 覆盖 - 侘寂风格
+// ========================================
+
+// 按钮
+.el-button {
+  @include wabi-button;
+  border-radius: $radius-sm !important;
+  font-family: $font-family-base !important;
+  
+  &--primary {
+    @include wabi-button-primary;
+  }
+  
+  &--default {
+    background-color: transparent !important;
+    border-color: wabi-color(border) !important;
+    color: wabi-color(text-primary) !important;
+    
+    &:hover {
+      background-color: wabi-color(bg-secondary) !important;
+      border-color: wabi-color(accent) !important;
+      color: wabi-color(text-primary) !important;
+    }
+  }
+  
+  &--text {
+    border: none !important;
+    background: transparent !important;
+    
+    &:hover {
+      background-color: wabi-color(bg-secondary) !important;
+    }
+  }
+}
+
+// 输入框
+.el-input {
+  .el-input__wrapper {
+    @include hand-drawn-border;
+    background-color: wabi-color(bg-main) !important;
+    box-shadow: none !important;
+    transition: border-color $transition-base !important;
+    
+    &:hover {
+      border-color: wabi-color(border) !important;
+    }
+    
+    &.is-focus {
+      border-color: wabi-color(accent) !important;
+      box-shadow: none !important;
+    }
+  }
+  
+  .el-input__inner {
+    font-family: $font-family-base;
+    color: wabi-color(text-primary);
+    
+    &::placeholder {
+      color: wabi-color(text-muted);
+    }
+  }
+}
+
+.el-textarea {
+  .el-textarea__inner {
+    @include hand-drawn-border;
+    background-color: wabi-color(bg-main) !important;
+    font-family: $font-family-base;
+    color: wabi-color(text-primary);
+    box-shadow: none !important;
+    
+    &:focus {
+      border-color: wabi-color(accent) !important;
+      box-shadow: none !important;
+    }
+  }
+}
+
+// 标签 - 印章风格
+.el-tag {
+  @include stamp-label;
+  background-color: transparent !important;
+  
+  &--success {
+    border-color: wabi-color(success) !important;
+    color: wabi-color(success) !important;
+  }
+  
+  &--warning {
+    border-color: wabi-color(warning) !important;
+    color: wabi-color(warning) !important;
+  }
+  
+  &--danger {
+    border-color: wabi-color(error) !important;
+    color: wabi-color(error) !important;
+  }
+  
+  &--info {
+    border-color: wabi-color(info) !important;
+    color: wabi-color(info) !important;
+  }
+}
+
+// 头像
+.el-avatar {
+  border: 1px solid wabi-color(border-light);
+}
+
+// 分页
+.el-pagination {
+  .el-pager li {
+    @include hand-drawn-border;
+    background-color: transparent !important;
+    margin: 0 2px;
+    
+    &.is-active {
+      background-color: wabi-color(accent) !important;
+      border-color: wabi-color(accent) !important;
+      color: wabi-color(bg-main) !important;
+    }
+    
+    &:hover:not(.is-active) {
+      background-color: wabi-color(bg-secondary) !important;
+    }
+  }
+  
+  .btn-prev, .btn-next {
+    @include hand-drawn-border;
+    background-color: transparent !important;
+  }
+}
+
+// 下拉菜单
+.el-dropdown-menu {
+  @include wabi-card;
+  border: 1px solid wabi-color(border) !important;
+  padding: $spacing-sm !important;
+  
+  .el-dropdown-menu__item {
+    border-radius: $radius-sm;
+    font-family: $font-family-base;
+    transition: all $transition-base;
+    
+    &:hover {
+      background-color: wabi-color(bg-secondary) !important;
+      color: wabi-color(text-primary) !important;
+    }
+  }
+}
+
+// 对话框
+.el-dialog {
+  @include wabi-card;
+  border: 1px solid wabi-color(border) !important;
+  border-radius: $radius-md !important;
+  
+  .el-dialog__header {
+    border-bottom: 1px solid wabi-color(border-light);
+    padding-bottom: $spacing-md;
+  }
+  
+  .el-dialog__title {
+    font-family: $font-family-base;
+    color: wabi-color(text-primary);
+  }
+}
+
+// 表格
+.el-table {
+  @include wabi-card;
+  
+  th.el-table__cell {
+    background-color: wabi-color(bg-secondary) !important;
+    color: wabi-color(text-primary);
+    font-weight: 500;
+    border-bottom: 1px solid wabi-color(border) !important;
+  }
+  
+  td.el-table__cell {
+    border-bottom: 1px solid wabi-color(border-light) !important;
+  }
+  
+  tr:hover > td.el-table__cell {
+    background-color: wabi-color(bg-secondary) !important;
+  }
+}
+
+// 消息提示
+.el-message {
+  @include wabi-card;
+  border: 1px solid wabi-color(border) !important;
+  
+  .el-message__content {
+    font-family: $font-family-base;
+    color: wabi-color(text-primary);
+  }
+}
+
+// ========================================
+// 工具类
+// ========================================
+
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-ellipsis-2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+// 侘寂分割线
+.wabi-divider {
+  @include wabi-divider;
+}
+
+// 印章标签
+.stamp {
+  @include stamp-label;
+}
